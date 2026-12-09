@@ -15,7 +15,7 @@
 Диаграмма классов предметной области приведена на рисунке @classes-domain[]. Она содержит классы сцены, карты, сетки, токенов, тумана, кубиков и команд.
 
 #figure(
-  image("../img/classes-domain.svg", width: 100%),
+  image("../img/classes-domain.pdf", width: 100%),
   caption: [Диаграмма классов предметной области],
 ) <classes-domain>
 
@@ -32,7 +32,7 @@
 Диаграмма классов клиента приведена на рисунке @classes-client[]. На ней показаны четыре класса, отвечающие за ввод, состояние сцены, обмен сообщениями и отрисовку.
 
 #figure(
-  image("../img/classes-client.svg", width: 80%),
+  image("../img/classes-client.pdf", width: 80%), 
   caption: [Диаграмма классов клиента],
 ) <classes-client>
 
@@ -45,7 +45,7 @@
 Диаграмма классов сервера приведена на рисунке @classes-server[]. Она показывает ядро сцены, обработчик сообщений, вычислитель бросков и адаптер хранения.
 
 #figure(
-  image("../img/classes-server.svg", width: 80%),
+  image("../img/classes-server.pdf", width: 80%),
   caption: [Диаграмма классов сервера],
 ) <classes-server>
 
