@@ -1,0 +1,44 @@
+@startuml
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1
+skinparam maxMessageSize 170
+<style>
+participant {
+  MinimumWidth: 150
+}
+</style>
+autonumber
+
+actor "Мастер" as M
+box "Клиент" #White
+participant "Панель\nкубиков" as DP
+end box
+box "Сервер" #White
+participant "Session\nHandler" as SH
+participant "Dice\nRoller" as DR
+participant "Session\nHub" as HUB
+end box
+participant "Окно\nигроков" as PW
+
+M -> DP : ввести «2d6+3»,\nвыбрать скрытый бросок
+DP -> SH : dice.roll {expr, hidden}
+SH -> DR : parseAndRoll(expr)
+alt запись недопустима
+  DR --> SH : ошибка разбора
+  SH --> DP : error
+  DP -> DP : показать сообщение
+else запись допустима
+  DR -> DR : проверить диапазоны,\nвычислить SecureRandom
+  DR --> SH : RollEntry
+  SH -> HUB : dice.result
+  HUB --> DP : dice.result (всегда)
+  HUB --> PW : dice.result\n(только hidden = false)
+  DP -> DP : добавить в журнал
+end
+
+@enduml

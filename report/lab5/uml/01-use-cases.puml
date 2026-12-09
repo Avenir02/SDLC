@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam defaultTextAlignment center
+skinparam nodesep 16
+skinparam ranksep 28
+skinparam packageStyle rectangle
+skinparam linetype polyline
+<style>
+usecase {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+  MinimumWidth: 220
+}
+actor {
+  BackgroundColor White
+  BorderColor Black
+}
+</style>
+
+actor "Мастер игры" as GM
+actor "Игроки" as PL
+
+rectangle "Tabletop Canvas" {
+  usecase "UC-1\nЗагрузить\nкарту" as UC1
+  usecase "UC-2\nНастроить сетку\nи масштаб" as UC2
+  usecase "UC-3\nУправлять\nтокенами" as UC3
+  usecase "UC-4\nУправлять туманом\nвойны" as UC4
+  usecase "UC-5\nБросить\nкубики" as UC5
+  usecase "UC-6\nСохранить или\nоткрыть сцену" as UC6
+  usecase "UC-7\nОткрыть окно\nигроков" as UC7
+  usecase "UC-8\nОтменить и\nповторить действие" as UC8
+  usecase "UC-9\nПроверить файл\nкарты" as UC9
+  usecase "UC-10\nСкрытый\nбросок" as UC10
+  usecase "UC-11\nНаблюдать\nсцену" as UC11
+}
+
+GM --> UC1
+GM --> UC2
+GM --> UC3
+GM --> UC4
+GM --> UC5
+GM --> UC6
+GM --> UC7
+GM --> UC8
+PL --> UC11
+
+UC1 ..> UC9 : <<include>>
+UC5 <.. UC10 : <<extend>>
+
+@enduml

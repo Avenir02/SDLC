@@ -1,0 +1,38 @@
+@startuml
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1
+skinparam maxMessageSize 170
+<style>
+participant {
+  MinimumWidth: 150
+}
+</style>
+autonumber
+
+actor "Мастер" as M
+box "Клиент" #White
+participant "Окно\nмастера" as MW
+participant "Connection\nWebSocket" as C
+end box
+box "Сервер" #White
+participant "Session\nHandler" as SH
+participant "Session\nHub" as HUB
+end box
+participant "Окно\nигроков" as PW
+
+M -> MW : закрыть окно игроков
+MW -> C : player.close
+C -> SH : WebSocket close
+SH -> HUB : unregister(players)
+HUB --> SH : подтверждение
+SH -> PW : close
+destroy PW
+SH --> C : close ack
+C --> MW : окно закрыто
+
+@enduml

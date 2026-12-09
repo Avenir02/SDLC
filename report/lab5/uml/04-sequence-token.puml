@@ -1,0 +1,50 @@
+@startuml
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1
+skinparam maxMessageSize 170
+<style>
+participant {
+  MinimumWidth: 150
+}
+</style>
+autonumber
+
+actor "Мастер" as M
+box "Клиент" #White
+participant "SceneStore →\nConnection" as C
+end box
+box "Сервер" #White
+participant "Session\nHandler" as SH
+participant "Scene\nEngine" as SE
+participant "Session\nHub" as HUB
+end box
+participant "Окно\nигроков" as PW
+
+M -> C : перетаскивание токена
+C -> C : привязать к сетке,\nпроверить границы
+C -> SH : token.move {id, x, y, seq}
+SH -> SE : apply(command)
+SE -> SE : проверить границы\nи применить команду
+alt координаты вне карты
+  SE --> SH : error
+  SH --> C : error / откатить
+else координаты допустимы
+  SE -> HUB : token.changed
+  HUB --> C : token.changed
+  HUB --> PW : token.changed
+  C -> C : обновить состояние
+end
+
+destroy M
+destroy C
+destroy SH
+destroy SE
+destroy HUB
+destroy PW
+
+@enduml
