@@ -1,0 +1,63 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam defaultTextAlignment center
+skinparam componentStyle rectangle
+skinparam nodesep 26
+skinparam ranksep 36
+skinparam linetype ortho
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam arrowColor Black
+<style>
+component {
+  MinimumWidth: 160
+  MinimumHeight: 56
+}
+</style>
+
+package "Клиент (браузер)" {
+  [UI\nмастера] as MasterUI
+  [UI\nигроков] as PlayerUI
+  [Renderer\nCanvas 2D] as R
+  [Scene\nStore] as SS
+  [Connection\nWebSocket] as C
+}
+
+package "Сервер (Java 21, Spring Boot)" {
+  [REST\nController] as REST
+  [WebSocket\nHandler] as WS
+  [Session\nHub] as HUB
+  [Scene\nEngine] as SE
+  [Dice\nRoller] as DR
+  [Scene\nRepository] as REPO
+}
+
+database "База H2" as DB
+
+MasterUI --> SS
+PlayerUI --> SS
+MasterUI --> R
+PlayerUI --> R
+SS --> C
+C <--> WS
+MasterUI --> REST
+WS --> SE
+WS --> HUB
+WS --> DR
+SE --> REPO
+REST --> REPO
+REPO --> DB : JDBC
+HUB --> C
+
+@enduml

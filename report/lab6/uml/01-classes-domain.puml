@@ -1,0 +1,126 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 44
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+  ArrowColor Black
+}
+hide circle
+hide empty members
+
+<style>
+class {
+  MinimumWidth: 250
+}
+interface {
+  MinimumWidth: 250
+}
+</style>
+
+package "Предметная область" {
+
+  class Scene {
+    - schemaVersion : String
+    - name : String
+    - mapId : UUID
+    - grid : GridSettings
+    - tokens : List<Token>
+    - fog : FogMask
+    + addToken(t : Token)
+    + moveToken(id : UUID, col : int, row : int)
+    + removeToken(id : UUID)
+    + applyFog(cells : Set<Cell>, open : boolean)
+    + validate() : boolean
+  }
+
+  class MapImage {
+    - id : UUID
+    - mime : String
+    - width : int
+    - height : int
+    - content : byte[]
+    + checkLimits() : boolean
+  }
+
+  class GridSettings {
+    - cellSize : int
+    - visible : boolean
+    + clampSize(px : int) : int
+    + toggle()
+  }
+
+  class Token {
+    - id : UUID
+    - name : String
+    - color : String
+    - size : int
+    - col : int
+    - row : int
+    - hidden : boolean
+    + moveTo(col : int, row : int)
+    + hide()
+    + show()
+  }
+
+  class FogMask {
+    - cols : int
+    - rows : int
+    - open : BitSet
+    + openArea(cells : Set<Cell>)
+    + closeArea(cells : Set<Cell>)
+    + isOpen(col : int, row : int) : boolean
+  }
+
+  class DiceExpression {
+    - count : int
+    - sides : int
+    - modifier : int
+    + parse(text : String)$ : DiceExpression
+    + roll() : RollEntry
+  }
+
+  class RollEntry {
+    - id : UUID
+    - expression : String
+    - values : int[]
+    - total : int
+    - hidden : boolean
+    - createdAt : Instant
+  }
+
+  interface Command {
+    + apply(scene : Scene)
+    + revert(scene : Scene)
+  }
+
+  class MoveTokenCommand {
+    - tokenId : UUID
+    - from : Cell
+    - to : Cell
+  }
+
+  class FogCommand {
+    - cells : Set<Cell>
+    - open : boolean
+  }
+}
+
+Scene "1" *-- "0..*" Token : содержит
+Scene "1" *-- "1" FogMask : содержит
+Scene "1" *-- "1" GridSettings : настройки
+Scene "0..*" --> "1" MapImage : mapId
+DiceExpression ..> RollEntry : создаёт
+Command <|.. MoveTokenCommand
+Command <|.. FogCommand
+Command ..> Scene : apply / revert
+MoveTokenCommand ..> Token : изменяет
+FogCommand ..> FogMask : изменяет
+
+@enduml

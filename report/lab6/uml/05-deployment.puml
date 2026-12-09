@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam defaultTextAlignment center
+skinparam nodesep 26
+skinparam ranksep 36
+skinparam linetype ortho
+skinparam node {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+}
+skinparam artifact {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam arrowColor Black
+<style>
+artifact {
+  MinimumWidth: 160
+  MinimumHeight: 58
+}
+database {
+  MinimumWidth: 150
+  MinimumHeight: 62
+}
+</style>
+
+node "Компьютер мастера" {
+  node "Браузер\nChrome / Firefox / Edge" {
+    artifact "Окно\nмастера" as MW
+    artifact "Окно\nигроков" as PW
+  }
+  node "Docker Engine" {
+    node "Контейнер tabletop" {
+      node "JVM 21 /\nSpring Boot" {
+        artifact "tabletop\n.jar" as APP
+      }
+      database "H2:\nscene, map_image" as DB
+    }
+    database "Том\ntabletop-data" as VOL
+  }
+  folder "Файловая система" {
+    artifact "Файлы карт\nPNG / JPEG / WebP" as MAPS
+  }
+}
+
+node "Проектор или\nвторой монитор" as SCR
+
+MAPS --> MW
+MW --> APP
+PW --> APP
+APP --> DB
+DB --> VOL
+PW --> SCR
+
+@enduml

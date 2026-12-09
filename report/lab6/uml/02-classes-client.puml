@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 44
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+  ArrowColor Black
+}
+hide circle
+hide empty members
+
+<style>
+class {
+  MinimumWidth: 240
+}
+interface {
+  MinimumWidth: 240
+}
+</style>
+
+package "Клиент (React / TypeScript)" {
+
+  class Renderer {
+    + render(scene : Scene, view : Viewport)
+    + invalidate()
+  }
+
+  class InputHandler {
+    + onPointerDown(e : PointerEvent)
+    + onKeyDown(e : KeyboardEvent)
+    + toCommand() : Command
+  }
+
+  class SceneStore {
+    - scene : Scene
+    - undo : Deque<Command>
+    - redo : Deque<Command>
+    + apply(cmd : Command)
+    + undo()
+    + redo()
+  }
+
+  class Connection {
+    - socket : WebSocket
+    + send(msg : Message)
+    + onMessage(msg : Message)
+    + reconnect()
+  }
+}
+
+InputHandler --> SceneStore : команды
+SceneStore --> Connection : сообщения
+Renderer ..> SceneStore : читает
+
+@enduml

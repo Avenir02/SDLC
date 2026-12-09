@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 44
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  BorderThickness 1
+  ArrowColor Black
+}
+hide circle
+hide empty members
+
+<style>
+class {
+  MinimumWidth: 260
+}
+interface {
+  MinimumWidth: 260
+}
+</style>
+
+package "Сервер (ядро и адаптеры)" {
+
+  class SessionHandler {
+    + onMessage(session : Session, msg : Message)
+    + onClose(session : Session)
+  }
+
+  class SceneEngine {
+    - scenes : Map<UUID, Scene>
+    + apply(sceneId : UUID, cmd : Command)
+    + snapshot(sceneId : UUID) : Scene
+  }
+
+  class DiceRoller {
+    + parseAndRoll(expr : String) : RollEntry
+  }
+
+  interface SceneRepository {
+    + save(scene : Scene)
+    + findById(id : UUID) : Scene
+    + saveMap(map : MapImage)
+    + findMap(id : UUID) : MapImage
+  }
+
+  class H2SceneRepository {
+    + save(scene : Scene)
+    + findById(id : UUID) : Scene
+    + saveMap(map : MapImage)
+    + findMap(id : UUID) : MapImage
+  }
+}
+
+SessionHandler -down-> SceneEngine : команды
+SessionHandler -down-> DiceRoller : броски
+SceneEngine -down-> SceneRepository : хранение
+H2SceneRepository -up-|> SceneRepository
+
+@enduml
